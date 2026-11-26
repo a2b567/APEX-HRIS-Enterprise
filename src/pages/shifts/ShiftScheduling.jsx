@@ -1,27 +1,16 @@
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { useBranchScope } from '../../hooks/useBranchScope';
 import Modal from '../../components/shared/Modal';
 import { useToast } from '../../components/shared/Toast';
 import {
-  Calendar,
   Clock,
   Users,
   Plus,
-  Filter,
   Search,
-  CheckCircle2,
-  CalendarDays,
-  Coffee,
   Building2,
   Edit2,
-  Trash2,
   FileSpreadsheet,
-  Sun,
-  Moon,
-  Sunset,
-  Sunrise,
 } from 'lucide-react';
 
 const DAYS_OF_WEEK = [
@@ -40,18 +29,14 @@ export const ShiftScheduling = () => {
     branches,
     employees,
     shiftTemplates,
-    schedules,
     saveShiftTemplate,
     deleteShiftTemplate,
     assignEmployeeSchedule,
-    deleteEmployeeSchedule,
     getEmployeeSchedule,
   } = useData();
-  const branchScope = useBranchScope();
   const { addToast } = useToast();
 
   const isSuperAdmin = role === 'SUPER_ADMIN';
-  const isSupervisor = role === 'SUPERVISOR';
   const supervisorBranchId = user?.branchId;
 
   const [activeTab, setActiveTab] = useState('ROSTER'); // 'ROSTER' | 'SHIFTS'

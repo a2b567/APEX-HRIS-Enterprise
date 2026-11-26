@@ -6,7 +6,6 @@ import ProtectedRoute from '../components/shared/ProtectedRoute';
 import AppLayout from '../components/layout/AppLayout';
 
 import LoginPage from '../pages/auth/LoginPage';
-import AdminLoginPage from '../pages/auth/AdminLoginPage';
 import KioskPage from '../pages/auth/KioskPage';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import BranchManagement from '../pages/admin/BranchManagement';

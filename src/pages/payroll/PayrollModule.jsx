@@ -1,39 +1,27 @@
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { useBranchScope } from '../../hooks/useBranchScope';
 import Modal from '../../components/shared/Modal';
-import { formatCurrency, formatDate } from '../../utils/formatters';
+import { formatCurrency } from '../../utils/formatters';
 import { computeEmployeePayroll } from '../../utils/payrollCalculator';
 import { useToast } from '../../components/shared/Toast';
 import PayrollQRScanner from '../../components/qr/PayrollQRScanner';
 import {
-  Banknote,
-  Calendar,
-  Building2,
-  Users,
   Download,
   Printer,
   FileText,
   Search,
   CheckCircle2,
-  ChevronRight,
-  Shield,
-  FileSpreadsheet,
   QrCode,
   ScanLine,
-  X,
-  RotateCcw,
 } from 'lucide-react';
 
 export const PayrollModule = () => {
   const { role, user } = useAuth();
   const { branches, employees, attendanceLogs, settings, getDisbursementStatus, togglePayrollDisbursement, disbursePayrollByQR } = useData();
-  const branchScope = useBranchScope();
   const { addToast } = useToast();
 
   const isSuperAdmin = role === 'SUPER_ADMIN';
-  const isSupervisor = role === 'SUPERVISOR';
   const supervisorBranchId = user?.branchId;
 
   // Selected period
@@ -406,7 +394,7 @@ export const PayrollModule = () => {
                           <button
                             onClick={() => {
                               if (!window.confirm(`Reset disbursement for ${p.employeeName}? This will mark salary as Pending again.`)) return;
-                              const res = togglePayrollDisbursement(p.employeeId, selectedMonth, cutoffType, user?.name || 'HR Officer');
+                              togglePayrollDisbursement(p.employeeId, selectedMonth, cutoffType, user?.name || 'HR Officer');
                               addToast({
                                 title: 'Disbursement Reset',
                                 message: `${p.employeeName} salary status reset to Pending.`,

@@ -2,21 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { useBranchScope } from '../../hooks/useBranchScope';
 import StatCard from '../../components/shared/StatCard';
 import { formatCurrency, formatTime, getStatusBadge } from '../../utils/formatters';
 import { computeEmployeePayroll } from '../../utils/payrollCalculator';
 import {
-  Building2,
   Users,
   Clock,
   UserCheck,
   AlertTriangle,
   Banknote,
-  PlusCircle,
-  Calendar,
-  ChevronRight,
-  ShieldCheck,
   QrCode,
   Zap,
 } from 'lucide-react';
@@ -26,7 +20,6 @@ import { useToast } from '../../components/shared/Toast';
 export const SupervisorDashboard = () => {
   const { user } = useAuth();
   const { branches, employees, attendanceLogs, recordPunch, liveScanFeed, settings } = useData();
-  const branchScope = useBranchScope();
   const navigate = useNavigate();
   const { addToast } = useToast();
 

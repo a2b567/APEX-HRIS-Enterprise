@@ -1,25 +1,20 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import {
-  Clock,
   ShieldCheck,
-  User,
   Mail,
   Lock,
   LogIn,
   Eye,
   EyeOff,
   ShieldAlert,
-  Maximize2,
   Check,
   UserPlus,
   Sparkles,
-  Building2,
   CheckCircle2,
   Code,
-  ExternalLink,
 } from 'lucide-react';
 import { useToast } from '../../components/shared/Toast';
 import TermsModal from '../../components/shared/TermsModal';
@@ -37,6 +32,7 @@ export const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [trustDevice, setTrustDevice] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
+  const [pendingNotice, setPendingNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(true);
@@ -135,7 +131,13 @@ export const LoginPage = () => {
       } else {
         setShowCaptchaModal(false);
         setRecaptchaVerified(false);
-        setErrorMessage(result.message || 'Login failed. Check your credentials.');
+        if (result.pendingApproval) {
+          setPendingNotice(result.message);
+          setErrorMessage('');
+        } else {
+          setPendingNotice('');
+          setErrorMessage(result.message || 'Login failed. Check your credentials.');
+        }
       }
     } catch (err) {
       setShowCaptchaModal(false);
@@ -182,7 +184,7 @@ export const LoginPage = () => {
           type: 'success',
         });
       }
-    } catch (err) {
+    } catch {
       setIdValidationError('Failed to validate ID document. Please try another clear photo.');
     } finally {
       setIdValidating(false);
@@ -275,12 +277,16 @@ export const LoginPage = () => {
       if (res.success) {
         setShowCaptchaModal(false);
         addToast({
-          title: 'Account Created & ID Verified!',
-          message: `Welcome, ${regForm.name}! Your Employee ID is ${res.employee?.employeeCode || res.employee?.id}.`,
-          type: 'success',
+          title: 'Registration Submitted for Approval!',
+          message: `Welcome, ${regForm.name}! Your Employee ID (${res.employee?.employeeCode || res.employee?.id}) is now waiting for Admin or Branch Supervisor approval.`,
+          type: 'info',
         });
         setEmail(regForm.username);
         setPassword(regForm.password);
+        setErrorMessage('');
+        setPendingNotice(
+          `Account Created (${res.employee?.id}): Kailangan muna ng approval mula sa Super Admin o sa iyong Branch Supervisor bago mo magamit ang iyong account.`
+        );
         setAuthMode('SIGN_IN');
       } else {
         setShowCaptchaModal(false);
@@ -310,9 +316,11 @@ export const LoginPage = () => {
         {/* Top: Brand Header */}
         <div className="relative z-10">
           <div className="flex items-center gap-3.5">
-            <div className="h-11 w-11 rounded-2xl bg-white flex items-center justify-center text-[#081226] shadow-md shadow-black/20">
-              <Clock className="w-6 h-6 text-[#1d4ed8]" strokeWidth={2.3} />
-            </div>
+            <img
+              src="/favicon.png"
+              alt="REDDMART Logo"
+              className="h-11 w-11 rounded-2xl object-contain bg-white shadow-md shadow-black/20"
+            />
             <div>
               <h2 className="text-[17px] font-bold tracking-tight text-white leading-snug">
                 REDDMART
@@ -427,6 +435,17 @@ export const LoginPage = () => {
                 <span>Create Employee Account</span>
               </button>
             </div>
+
+            {/* Pending Approval Notice */}
+            {pendingNotice && (
+              <div className="p-3.5 bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs rounded-xl font-medium flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+                <div className="flex-1 space-y-0.5">
+                  <p className="font-bold text-amber-300">Pending Admin / Supervisor Approval</p>
+                  <p className="text-[11px] text-amber-200/90 leading-relaxed">{pendingNotice}</p>
+                </div>
+              </div>
+            )}
 
             {/* Error Alert */}
             {errorMessage && (
@@ -567,7 +586,7 @@ export const LoginPage = () => {
                     Create Employee Account
                   </h2>
                   <p className="mt-1 text-[13px] text-slate-400">
-                    If your name is not registered in the system yet, an employee profile &amp; QR badge will be created automatically.
+                    Submit your profile &amp; valid ID. New employee accounts require approval from the Super Admin or your Branch Supervisor before activation.
                   </p>
                 </div>
 

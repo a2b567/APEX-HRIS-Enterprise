@@ -2,25 +2,15 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { useClock } from '../../hooks/useClock';
-import { useBranchScope } from '../../hooks/useBranchScope';
 import Modal from '../../components/shared/Modal';
 import { formatTime, formatDate, formatHours, getStatusBadge } from '../../utils/formatters';
 import { useToast } from '../../components/shared/Toast';
 import {
-  Clock,
-  Calendar,
-  Filter,
   PlusCircle,
   Download,
   Search,
-  CheckCircle2,
-  AlertTriangle,
-  Building2,
-  Users,
   Trash2,
   QrCode,
-  FileSpreadsheet,
   CalendarDays,
   FileCheck2,
 } from 'lucide-react';
@@ -28,8 +18,6 @@ import {
 export const DTRModule = () => {
   const { role, user } = useAuth();
   const { branches, employees, attendanceLogs, addManualAttendance, deleteAttendanceLog } = useData();
-  const { formattedTime, formattedDate } = useClock();
-  const branchScope = useBranchScope();
   const { addToast } = useToast();
   const navigate = useNavigate();
 
@@ -39,7 +27,7 @@ export const DTRModule = () => {
 
   // Filters
   const [selectedBranch, setSelectedBranch] = useState(isSuperAdmin ? 'ALL' : user?.branchId || 'BRANCH-001');
-  const [selectedEmployee, setSelectedEmployee] = useState(isEmployee ? user?.employeeId || 'ALL' : 'ALL');
+  const [selectedEmployee] = useState(isEmployee ? user?.employeeId || 'ALL' : 'ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [methodFilter, setMethodFilter] = useState('ALL'); // 'ALL' | 'QR' | 'MANUAL'
   const [startDate, setStartDate] = useState('');

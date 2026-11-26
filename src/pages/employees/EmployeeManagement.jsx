@@ -1,42 +1,27 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { useBranchScope } from '../../hooks/useBranchScope';
 import Modal from '../../components/shared/Modal';
 import QRCodeBadge from '../../components/qr/QRCodeBadge';
 import { formatCurrency, getStatusBadge } from '../../utils/formatters';
 import { useToast } from '../../components/shared/Toast';
 import {
-  Users,
   UserPlus,
   Search,
-  Filter,
-  Building2,
   Edit2,
   Trash2,
-  Phone,
-  Mail,
-  Briefcase,
-  DollarSign,
   AlertTriangle,
   QrCode,
   CheckCircle2,
-  Clock,
   Key,
-  UserCheck,
   ShieldAlert,
   Sparkles,
-  Lock,
-  ShieldCheck,
   FileSearch,
   XCircle,
   BadgeCheck,
-  Eye,
   Upload,
-  Download,
   FileSpreadsheet,
   CheckCheck,
-  X,
   RefreshCw,
 } from 'lucide-react';
 
@@ -50,13 +35,13 @@ export const EmployeeManagement = () => {
     addEmployeesBulk,
     updateEmployee,
     deleteEmployee,
-    regenerateEmployeeQR,
     createEmployeeUser,
     verifyEmployeeId,
+    approveEmployeeAccount,
+    rejectEmployeeAccount,
     isLoading,
     refreshData,
   } = useData();
-  const branchScope = useBranchScope();
   const { addToast } = useToast();
 
   const isSuperAdmin = role === 'SUPER_ADMIN';
@@ -69,12 +54,6 @@ export const EmployeeManagement = () => {
   const [importPreview, setImportPreview] = useState([]); // parsed rows
   const [importErrors, setImportErrors] = useState([]);
   const [importingRows, setImportingRows] = useState(false);
-
-  const CSV_TEMPLATE_HEADERS = [
-    'name', 'email', 'phone', 'branchId', 'department', 'position',
-    'employmentType', 'dailyRate', 'status', 'tin', 'sss', 'philhealth',
-    'pagibig', 'bankAccount', 'username', 'password',
-  ];
 
   const downloadTemplate = () => {
     const targetBranch = (isSuperAdmin ? branches[0]?.id : supervisorBranchId) || 'BRANCH-001';
@@ -384,13 +363,21 @@ export const EmployeeManagement = () => {
     });
   }, [employees, isSuperAdmin, supervisorBranchId, selectedBranchFilter, statusFilter, searchQuery]);
 
+  // Scoped pending approvals
+  const pendingApprovalEmployees = useMemo(() => {
+    return employees.filter((emp) => {
+      if (!isSuperAdmin && emp.branchId !== supervisorBranchId) return false;
+      return emp.status === 'Pending Approval' || emp.status === 'Pending';
+    });
+  }, [employees, isSuperAdmin, supervisorBranchId]);
+
   // KPI Metrics Strip
   const stats = useMemo(() => {
     const total = filteredEmployees.length;
     const active = filteredEmployees.filter((e) => e.status === 'Active').length;
-    const onLeave = filteredEmployees.filter((e) => e.status === 'On Leave').length;
+    const pending = filteredEmployees.filter((e) => e.status === 'Pending Approval' || e.status === 'Pending').length;
     const avgDailyRate = total > 0 ? filteredEmployees.reduce((sum, e) => sum + (e.dailyRate || 0), 0) / total : 0;
-    return { total, active, onLeave, avgDailyRate };
+    return { total, active, pending, avgDailyRate };
   }, [filteredEmployees]);
 
   const handleOpenAdd = () => {
@@ -644,14 +631,108 @@ export const EmployeeManagement = () => {
           <p className="text-xl font-black text-emerald-600 mt-0.5">{stats.active}</p>
         </div>
         <div className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-card">
-          <p className="text-[10px] uppercase font-bold text-slate-500">On Leave</p>
-          <p className="text-xl font-black text-amber-600 mt-0.5">{stats.onLeave}</p>
+          <p className="text-[10px] uppercase font-bold text-slate-500">Pending Approval</p>
+          <p className="text-xl font-black text-amber-600 mt-0.5">{stats.pending}</p>
         </div>
         <div className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-card">
           <p className="text-[10px] uppercase font-bold text-slate-500">Avg. Daily Rate</p>
           <p className="text-xl font-black text-blue-600 font-mono mt-0.5">{formatCurrency(stats.avgDailyRate)}</p>
         </div>
       </div>
+
+      {/* Pending New Employee Account Approvals Banner */}
+      {pendingApprovalEmployees.length > 0 && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-300 p-4 shadow-sm space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-black text-amber-950">
+                  {pendingApprovalEmployees.length} New Employee Account{pendingApprovalEmployees.length > 1 ? 's' : ''} Waiting for Approval
+                </h3>
+                <p className="text-[11px] text-amber-800">
+                  New self-registered employees cannot sign in or use their QR badge until approved by the Super Admin or Branch Supervisor.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setStatusFilter(statusFilter === 'Pending Approval' ? 'ALL' : 'Pending Approval')}
+              className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition self-start sm:self-auto"
+            >
+              {statusFilter === 'Pending Approval' ? 'Show All Staff' : 'Filter Pending Only'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+            {pendingApprovalEmployees.map((emp) => {
+              const branchObj = branches.find((b) => b.id === emp.branchId);
+              const userAcc = users.find((u) => u.employeeId === emp.id || u.id === emp.userId);
+              return (
+                <div
+                  key={emp.id}
+                  className="bg-white border border-amber-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-xs text-slate-900">{emp.name}</span>
+                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                        {emp.id}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {emp.position} · {branchObj?.name || emp.branchId}
+                      {userAcc ? ` · @${userAcc.username}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      onClick={() => setIdVerifyModalId(emp.id)}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition flex items-center gap-1"
+                    >
+                      <FileSearch className="w-3.5 h-3.5" />
+                      <span>Inspect ID</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        const res = approveEmployeeAccount(emp.id, user?.name || 'Supervisor/Admin');
+                        if (res.success) {
+                          addToast({
+                            title: 'Employee Account Approved ✓',
+                            message: `${emp.name} (@${userAcc?.username || emp.id}) can now sign in and use their QR badge.`,
+                            type: 'success',
+                          });
+                        }
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition flex items-center gap-1 shadow-sm"
+                    >
+                      <BadgeCheck className="w-3.5 h-3.5" />
+                      <span>Approve</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        const res = rejectEmployeeAccount(emp.id, user?.name || 'Supervisor/Admin');
+                        if (res.success) {
+                          addToast({
+                            title: 'Account Rejected',
+                            message: `${emp.name}'s account registration was rejected.`,
+                            type: 'error',
+                          });
+                        }
+                      }}
+                      className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Filter & Search Bar */}
       <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-card flex flex-col md:flex-row items-center gap-3">
@@ -691,8 +772,10 @@ export const EmployeeManagement = () => {
           >
             <option value="ALL">All Statuses</option>
             <option value="Active">Active</option>
+            <option value="Pending Approval">Pending Approval</option>
             <option value="On Leave">On Leave</option>
             <option value="Inactive">Inactive</option>
+            <option value="Rejected">Rejected</option>
           </select>
         </div>
       </div>
@@ -838,6 +921,43 @@ export const EmployeeManagement = () => {
 
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
+                        {(emp.status === 'Pending Approval' || emp.status === 'Pending') && (
+                          <>
+                            <button
+                              onClick={() => {
+                                const res = approveEmployeeAccount(emp.id, user?.name || 'Supervisor/Admin');
+                                if (res.success) {
+                                  addToast({
+                                    title: 'Account Approved ✓',
+                                    message: `${emp.name} can now sign in and use their QR badge.`,
+                                    type: 'success',
+                                  });
+                                }
+                              }}
+                              className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm"
+                              title="Approve Employee Account"
+                            >
+                              <BadgeCheck className="w-3.5 h-3.5" />
+                              <span>Approve</span>
+                            </button>
+                            <button
+                              onClick={() => {
+                                const res = rejectEmployeeAccount(emp.id, user?.name || 'Supervisor/Admin');
+                                if (res.success) {
+                                  addToast({
+                                    title: 'Account Rejected',
+                                    message: `${emp.name}'s account registration was rejected.`,
+                                    type: 'error',
+                                  });
+                                }
+                              }}
+                              className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition"
+                              title="Reject Employee Account"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
                         <button
                           onClick={() => handleOpenEdit(emp)}
                           className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
@@ -1080,8 +1200,10 @@ export const EmployeeManagement = () => {
                   className="mt-1 w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-2.5"
                 >
                   <option value="Active">Active</option>
+                  <option value="Pending Approval">Pending Approval</option>
                   <option value="On Leave">On Leave</option>
                   <option value="Inactive">Inactive</option>
+                  <option value="Rejected">Rejected</option>
                 </select>
               </div>
             </div>
@@ -1321,15 +1443,14 @@ export const EmployeeManagement = () => {
                 onClick={() => {
                   const res = verifyEmployeeId(idVerifyModal.id, 'Verified', user?.name || 'Supervisor/Admin');
                   if (res.success) {
-                    addToast({ title: 'ID Verified ✓', message: `${idVerifyModal.name}'s ID has been approved and verified.`, type: 'success' });
+                    addToast({ title: 'Account & ID Approved ✓', message: `${idVerifyModal.name}'s account and ID have been approved and activated.`, type: 'success' });
                     setIdVerifyModalId(null);
                   }
                 }}
-                disabled={!idVerifyModal.idDocumentUrl}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition"
               >
                 <BadgeCheck className="w-3.5 h-3.5" />
-                <span>Approve & Verify</span>
+                <span>Approve Account &amp; Verify</span>
               </button>
             </div>
 

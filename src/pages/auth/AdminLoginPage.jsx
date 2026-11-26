@@ -8,15 +8,12 @@ import {
   Eye,
   EyeOff,
   LogIn,
-  ShieldAlert,
   ArrowLeft,
   KeyRound,
   Server,
   Activity,
-  CheckCircle2,
   AlertTriangle,
   Briefcase,
-  Building2,
 } from 'lucide-react';
 import { useToast } from '../../components/shared/Toast';
 import RecaptchaWidget from '../../components/shared/RecaptchaWidget';

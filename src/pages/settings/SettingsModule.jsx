@@ -11,12 +11,10 @@ import {
   ShieldCheck,
   Lock,
   User,
-  Mail,
   Eye,
   EyeOff,
   KeyRound,
   AlertCircle,
-  CheckCircle2,
 } from 'lucide-react';
 
 export const SettingsModule = () => {

@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { formatCurrency, formatDate } from '../../utils/formatters';
+import { formatCurrency } from '../../utils/formatters';
 import { computeEmployeePayroll } from '../../utils/payrollCalculator';
-import { FileText, Printer, Calendar, Banknote, Shield, QrCode } from 'lucide-react';
+import { Printer, Shield, QrCode } from 'lucide-react';
 
 export const MyPayslips = () => {
   const { user } = useAuth();

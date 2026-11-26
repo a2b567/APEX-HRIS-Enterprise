@@ -25,7 +25,7 @@ async function testConnection() {
       return cs;
     } catch (err) {
       console.error('Connection failed:', err.message);
-      try { await client.end(); } catch (e) {}
+      try { await client.end(); } catch {}
     }
   }
   return null;

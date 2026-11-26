@@ -110,7 +110,15 @@ export const AuthProvider = ({ children }) => {
       if (isSupabaseConfigured()) {
         const cloudUsers = await fetchUsersFromSupabase();
         if (Array.isArray(cloudUsers) && cloudUsers.length > 0) {
-          allUsers = cloudUsers;
+          const existingIds = new Set(cloudUsers.map((u) => u.id));
+          const existingUsernames = new Set(cloudUsers.map((u) => (u.username || '').toLowerCase()));
+          const combinedCloud = [...cloudUsers];
+          allUsers.forEach((u) => {
+            if (!existingIds.has(u.id) && !existingUsernames.has((u.username || '').toLowerCase())) {
+              combinedCloud.push(u);
+            }
+          });
+          allUsers = combinedCloud;
         }
       }
     } catch (cloudErr) {
@@ -181,6 +189,60 @@ export const AuthProvider = ({ children }) => {
       return { success: false, message: 'Incorrect password. Please try again.' };
     }
 
+    // Check account & employee approval status (New employee accounts require Admin or Supervisor approval)
+    if (matched.role === 'EMPLOYEE') {
+      let linkedEmpStatus = null;
+      try {
+        const localEmpsJson = localStorage.getItem('reddmart_employees');
+        if (localEmpsJson) {
+          const parsedEmps = JSON.parse(localEmpsJson);
+          if (Array.isArray(parsedEmps)) {
+            const linkedEmp = parsedEmps.find(
+              (e) => e.id === matched.employeeId || Number(e.userId) === Number(matched.id)
+            );
+            if (linkedEmp?.status) linkedEmpStatus = linkedEmp.status;
+          }
+        }
+      } catch {}
+
+      const effectiveStatus = linkedEmpStatus || matched.status || 'Active';
+      if (effectiveStatus === 'Pending Approval' || effectiveStatus === 'Pending') {
+        setLoading(false);
+        await auditLogger.log('LOGIN_BLOCKED', { username, reason: 'Account pending approval' });
+        return {
+          success: false,
+          pendingApproval: true,
+          message:
+            'Account Pending Approval: Kailangan muna ng approval mula sa Super Admin o sa iyong Branch Supervisor bago magamit ang iyong account.',
+        };
+      }
+      if (effectiveStatus === 'Rejected') {
+        setLoading(false);
+        await auditLogger.log('LOGIN_BLOCKED', { username, reason: 'Account rejected' });
+        return {
+          success: false,
+          message:
+            'Account Not Approved: Ang iyong account registration ay na-reject. Makipag-ugnayan sa iyong Branch Supervisor o HR Admin.',
+        };
+      }
+      if (effectiveStatus === 'Inactive') {
+        setLoading(false);
+        await auditLogger.log('LOGIN_BLOCKED', { username, reason: 'Account inactive' });
+        return {
+          success: false,
+          message:
+            'Account Inactive: Ang iyong account ay kasalukuyang naka-deactivate. Makipag-ugnayan sa iyong Branch Supervisor o HR Admin.',
+        };
+      }
+    } else if (matched.status === 'Inactive') {
+      setLoading(false);
+      await auditLogger.log('LOGIN_BLOCKED', { username, reason: 'Supervisor account inactive' });
+      return {
+        success: false,
+        message: 'Your supervisor account is currently deactivated. Please contact the Super Admin.',
+      };
+    }
+
     setUser(matched);
     setLoading(false);
     rateLimiter.clearLoginFailures(username);
@@ -210,7 +272,7 @@ export const AuthProvider = ({ children }) => {
           allUsers = parsed;
         }
       }
-    } catch (e) {}
+    } catch {}
 
     let targetUser;
     if (role === 'SUPER_ADMIN') {

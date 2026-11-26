@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
@@ -7,25 +7,18 @@ import { getRoleBadge } from '../../utils/formatters';
 import {
   Clock,
   Building2,
-  UserCheck,
   LogOut,
   ChevronDown,
   Bell,
-  CheckCircle2,
-  FileText,
   ShieldCheck,
   Banknote,
-  AlertCircle,
-  CreditCard,
 } from 'lucide-react';
-import { useToast } from '../shared/Toast';
 import TermsModal from '../shared/TermsModal';
 
 export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
   const { user, role, logout } = useAuth();
   const { branches, employees, disbursements } = useData();
-  const { formattedTime, formattedDate, greeting } = useClock();
-  const { addToast } = useToast();
+  const { formattedTime, formattedDate } = useClock();
   const navigate = useNavigate();
 
   const [userMenuOpen, setUserMenuOpen] = useState(false);

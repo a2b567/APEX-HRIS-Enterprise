@@ -9,7 +9,7 @@ try {
       localStorage.removeItem(key);
     }
   });
-} catch (e) {}
+} catch {}
 
 // NOTE: StrictMode intentionally removed — html5-qrcode camera scanner
 // does not support React 18 double-invoke (mounts, unmounts, remounts).

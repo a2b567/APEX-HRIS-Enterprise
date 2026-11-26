@@ -1,8 +1,8 @@
 import React from 'react';
-import { CheckCircle2, AlertTriangle, XCircle, Clock, Building2, User } from 'lucide-react';
-import { getStatusBadge, formatTime } from '../../utils/formatters';
+import { CheckCircle2, AlertTriangle, XCircle, Clock } from 'lucide-react';
+import { formatTime } from '../../utils/formatters';
 
-export const ScanResultCard = ({ result, onClose }) => {
+export const ScanResultCard = ({ result }) => {
   if (!result) return null;
 
   const isSuccess = result.success;

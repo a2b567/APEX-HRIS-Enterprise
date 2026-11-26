@@ -13,7 +13,6 @@ import {
   Settings,
   User,
   FileText,
-  Building,
   CheckCircle2,
   QrCode,
   ScanLine,
@@ -44,6 +43,17 @@ export const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     }).length;
   }, [attendanceCorrections, role, user, currentEmployee]);
 
+  // Compute pending new employee account approvals count for badge
+  const pendingEmployeesCount = useMemo(() => {
+    return (employees || []).filter((e) => {
+      const isPending = e.status === 'Pending Approval' || e.status === 'Pending';
+      if (!isPending) return false;
+      if (role === 'SUPERVISOR') return e.branchId === user?.branchId;
+      if (role === 'SUPER_ADMIN') return true;
+      return false;
+    }).length;
+  }, [employees, role, user]);
+
   const getNavItems = () => {
     if (role === 'SUPER_ADMIN') {
       return [
@@ -51,7 +61,12 @@ export const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         { name: 'Scan Attendance', path: '/admin/scan', icon: ScanLine, highlight: true },
         { name: 'Branches (5)', path: '/admin/branches', icon: Building2 },
         { name: 'Supervisors', path: '/admin/supervisors', icon: ShieldCheck },
-        { name: 'Employees', path: '/admin/employees', icon: Users },
+        {
+          name: 'Employees',
+          path: '/admin/employees',
+          icon: Users,
+          badge: pendingEmployeesCount > 0 ? pendingEmployeesCount : null,
+        },
         { name: 'Shift Schedules', path: '/admin/shifts', icon: CalendarDays },
         {
           name: 'Correction Requests',
@@ -70,7 +85,12 @@ export const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         { name: 'Branch Dashboard', path: '/supervisor/dashboard', icon: LayoutDashboard },
         { name: 'Scan Attendance', path: '/supervisor/scan', icon: ScanLine, highlight: true },
         { name: 'QR Badge Center', path: '/supervisor/qr-codes', icon: QrCode },
-        { name: 'Branch Employees', path: '/supervisor/employees', icon: Users },
+        {
+          name: 'Branch Employees',
+          path: '/supervisor/employees',
+          icon: Users,
+          badge: pendingEmployeesCount > 0 ? pendingEmployeesCount : null,
+        },
         { name: 'Shift Schedules', path: '/supervisor/shifts', icon: CalendarDays },
         {
           name: 'Correction Requests',
@@ -120,9 +140,11 @@ export const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         {/* Brand Header */}
         <div className="flex h-16 items-center justify-between border-b border-navy-700/80 px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 shadow-md shadow-blue-600/30">
-              <Building className="h-5 w-5 text-white" />
-            </div>
+            <img
+              src="/favicon.png"
+              alt="REDDMART Logo"
+              className="h-9 w-9 rounded-xl object-contain bg-white shadow-md"
+            />
             <div>
               <h1 className="text-base font-black tracking-tight text-white leading-tight">
                 REDDMART

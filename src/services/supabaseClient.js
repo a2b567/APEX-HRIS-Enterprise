@@ -52,7 +52,7 @@ export const broadcastDataChanged = (table = 'all') => {
       event: 'data-changed',
       payload: { table, ts: Date.now() },
     });
-  } catch (_) {}
+  } catch {}
 };
 
 export const subscribeToDataChanges = (callback) => {
@@ -229,7 +229,7 @@ export const fetchBranchesFromSupabase = async () => {
       status: b.status,
       establishedDate: b.established_date,
     }));
-  } catch (_) { return []; }
+  } catch { return []; }
 };
 
 export const syncBranchToSupabase = async (b) => {
@@ -271,7 +271,7 @@ export const fetchAttendanceLogsFromSupabase = async () => {
       undertimeMinutes: Number(l.undertime_minutes) || 0,
       status: l.status, method: l.method, remarks: l.remarks, isManual: Boolean(l.is_manual),
     }));
-  } catch (_) { return []; }
+  } catch { return []; }
 };
 
 export const logAttendanceToSupabase = async (log) => {
@@ -301,7 +301,7 @@ export const fetchDisbursementsFromSupabase = async () => {
     const map = {};
     (data || []).forEach((row) => { map[row.id] = row.record; });
     return map;
-  } catch (_) { return {}; }
+  } catch { return {}; }
 };
 
 export const syncDisbursementToSupabase = async (key, record) => {
@@ -314,7 +314,7 @@ export const syncDisbursementToSupabase = async (key, record) => {
     );
     if (error) console.warn('[DB] syncDisbursement error:', error.message);
     return data;
-  } catch (_) { return null; }
+  } catch { return null; }
 };
 
 export default supabase;

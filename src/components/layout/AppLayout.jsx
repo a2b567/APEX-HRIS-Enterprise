@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
-import { Code, ShieldCheck } from 'lucide-react';
+import { Code } from 'lucide-react';
 
 export const AppLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);

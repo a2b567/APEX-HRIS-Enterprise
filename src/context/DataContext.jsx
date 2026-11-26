@@ -42,10 +42,35 @@ export const DataProvider = ({ children }) => {
     }
   });
 
+  const mergeWithInitialUsers = (list) => {
+    if (!Array.isArray(list) || list.length === 0) return INITIAL_USERS;
+    const existingIds = new Set(list.map((u) => Number(u.id)));
+    const existingUsernames = new Set(list.map((u) => (u.username || '').toLowerCase()));
+    const merged = [...list];
+    INITIAL_USERS.forEach((initU) => {
+      if (!existingIds.has(Number(initU.id)) && !existingUsernames.has((initU.username || '').toLowerCase())) {
+        merged.push(initU);
+      }
+    });
+    return merged;
+  };
+
+  const mergeWithInitialEmployees = (list) => {
+    if (!Array.isArray(list) || list.length === 0) return INITIAL_EMPLOYEES;
+    const existingIds = new Set(list.map((e) => e.id));
+    const merged = [...list];
+    INITIAL_EMPLOYEES.forEach((initE) => {
+      if (!existingIds.has(initE.id)) {
+        merged.push(initE);
+      }
+    });
+    return merged;
+  };
+
   const [users, setUsers] = useState(() => {
     try {
       const saved = localStorage.getItem('reddmart_users');
-      return saved ? JSON.parse(saved) : INITIAL_USERS;
+      return saved ? mergeWithInitialUsers(JSON.parse(saved)) : INITIAL_USERS;
     } catch {
       return INITIAL_USERS;
     }
@@ -54,7 +79,7 @@ export const DataProvider = ({ children }) => {
   const [employees, setEmployees] = useState(() => {
     try {
       const saved = localStorage.getItem('reddmart_employees');
-      return saved ? JSON.parse(saved) : INITIAL_EMPLOYEES;
+      return saved ? mergeWithInitialEmployees(JSON.parse(saved)) : INITIAL_EMPLOYEES;
     } catch {
       return INITIAL_EMPLOYEES;
     }
@@ -81,19 +106,19 @@ export const DataProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    try { localStorage.setItem('reddmart_branches', JSON.stringify(branches)); } catch (_) {}
+    try { localStorage.setItem('reddmart_branches', JSON.stringify(branches)); } catch {}
   }, [branches]);
 
   useEffect(() => {
-    try { localStorage.setItem('reddmart_users', JSON.stringify(users)); } catch (_) {}
+    try { localStorage.setItem('reddmart_users', JSON.stringify(users)); } catch {}
   }, [users]);
 
   useEffect(() => {
-    try { localStorage.setItem('reddmart_employees', JSON.stringify(employees)); } catch (_) {}
+    try { localStorage.setItem('reddmart_employees', JSON.stringify(employees)); } catch {}
   }, [employees]);
 
   useEffect(() => {
-    try { localStorage.setItem('reddmart_disbursements', JSON.stringify(disbursements)); } catch (_) {}
+    try { localStorage.setItem('reddmart_disbursements', JSON.stringify(disbursements)); } catch {}
   }, [disbursements]);
 
   const attendanceLogsRef = useRef(attendanceLogs);
@@ -168,10 +193,10 @@ export const DataProvider = ({ children }) => {
         ]);
 
       if (empRes.status === 'fulfilled' && Array.isArray(empRes.value) && empRes.value.length > 0) {
-        setEmployees(empRes.value);
+        setEmployees(mergeWithInitialEmployees(empRes.value));
       }
       if (userRes.status === 'fulfilled' && Array.isArray(userRes.value) && userRes.value.length > 0) {
-        setUsers(userRes.value);
+        setUsers(mergeWithInitialUsers(userRes.value));
       }
       if (branchRes.status === 'fulfilled' && Array.isArray(branchRes.value) && branchRes.value.length > 0) {
         setBranches(branchRes.value);
@@ -184,7 +209,7 @@ export const DataProvider = ({ children }) => {
             (prev || []).forEach((p) => {
               if (p && !remoteMap.has(p.id)) merged.push(p);
             });
-            try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(merged)); } catch (_) {}
+            try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(merged)); } catch {}
             return merged;
           });
         }
@@ -215,7 +240,7 @@ export const DataProvider = ({ children }) => {
 
     return () => {
       clearInterval(interval);
-      try { channel?.unsubscribe(); } catch (_) {}
+      try { channel?.unsubscribe(); } catch {}
     };
   }, []);
 
@@ -242,7 +267,7 @@ export const DataProvider = ({ children }) => {
       localStorage.removeItem('redmart_shift_templates');
       localStorage.removeItem('redmart_schedules');
       localStorage.removeItem('redmart_corrections');
-    } catch (_) {}
+    } catch {}
   };
 
   /**
@@ -531,7 +556,7 @@ export const DataProvider = ({ children }) => {
   /**
    * EMPLOYEE MANAGEMENT (WITH AUTO QR TOKEN GENERATION & USER ACCOUNT CREATION)
    */
-  const addEmployee = (empData, accountOptions = {}) => {
+  const addEmployee = (empData) => {
     const branchId = empData.branchId || 'BRANCH-001';
     const newEmpId = empData.id && !employees.some((e) => e.id === empData.id)
       ? empData.id
@@ -587,7 +612,7 @@ export const DataProvider = ({ children }) => {
         linkedUserId = nextUserId;
         setUsers((prev) => {
           const updated = [...prev, createdUser];
-          try { localStorage.setItem('reddmart_users', JSON.stringify(updated)); } catch (_) {}
+          try { localStorage.setItem('reddmart_users', JSON.stringify(updated)); } catch {}
           return updated;
         });
       }
@@ -615,7 +640,7 @@ export const DataProvider = ({ children }) => {
 
     setEmployees((prev) => {
       const updated = [...prev, newEmployee];
-      try { localStorage.setItem('reddmart_employees', JSON.stringify(updated)); } catch (_) {}
+      try { localStorage.setItem('reddmart_employees', JSON.stringify(updated)); } catch {}
       return updated;
     });
 
@@ -732,12 +757,28 @@ export const DataProvider = ({ children }) => {
       )
     );
 
+    if (updates.status) {
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.employeeId === employeeId || (updates.userId && u.id === updates.userId)
+            ? { ...u, status: updates.status }
+            : u
+        )
+      );
+    }
+
     if (isSupabaseConfigured()) {
       const emp = employees.find((e) => e.id === employeeId || (e.uid && updates.uid && e.uid === updates.uid));
       if (emp) {
         syncEmployeeToSupabase({ ...emp, ...updates })
           .then(() => broadcastDataChanged('employees'))
           .catch(() => {});
+      }
+      if (updates.status) {
+        const linkedUser = users.find((u) => u.employeeId === employeeId || (emp?.userId && u.id === emp.userId));
+        if (linkedUser) {
+          syncUserToSupabase({ ...linkedUser, status: updates.status }).catch(() => {});
+        }
       }
     }
     return { success: true };
@@ -827,12 +868,12 @@ export const DataProvider = ({ children }) => {
 
     setUsers((prev) => {
       const updated = [...prev, newUser];
-      try { localStorage.setItem('reddmart_users', JSON.stringify(updated)); } catch (_) {}
+      try { localStorage.setItem('reddmart_users', JSON.stringify(updated)); } catch {}
       return updated;
     });
     setEmployees((prev) => {
       const updated = prev.map((e) => (e.id === employeeId ? { ...e, userId: nextUserId } : e));
-      try { localStorage.setItem('reddmart_employees', JSON.stringify(updated)); } catch (_) {}
+      try { localStorage.setItem('reddmart_employees', JSON.stringify(updated)); } catch {}
       return updated;
     });
 
@@ -851,24 +892,71 @@ export const DataProvider = ({ children }) => {
     if (!emp) return { success: false, message: 'Employee not found' };
 
     const todayStr = new Date().toISOString().split('T')[0];
+    const nextAccountStatus =
+      status === 'Verified'
+        ? 'Active'
+        : status === 'Rejected'
+          ? 'Rejected'
+          : emp.status;
+    const nextQrStatus =
+      status === 'Verified'
+        ? 'active'
+        : status === 'Rejected'
+          ? 'inactive'
+          : emp.qrStatus;
+
     const updatedFields = {
+      status: nextAccountStatus,
+      qrStatus: nextQrStatus,
       idVerificationStatus: status,
       idVerifiedAt: status === 'Verified' ? todayStr : null,
-      idVerifiedBy: status === 'Verified' ? verifiedBy : null,
+      idVerifiedBy: status === 'Verified' || status === 'Rejected' ? verifiedBy : null,
     };
 
-    setEmployees((prev) =>
-      prev.map((e) => (e.id === employeeId ? { ...e, ...updatedFields } : e))
-    );
+    setEmployees((prev) => {
+      const next = prev.map((e) => (e.id === employeeId ? { ...e, ...updatedFields } : e));
+      try { localStorage.setItem('reddmart_employees', JSON.stringify(next)); } catch {}
+      return next;
+    });
+
+    let updatedLinkedUser = null;
+    setUsers((prev) => {
+      const next = prev.map((u) => {
+        if (u.employeeId === employeeId || (emp.userId && Number(u.id) === Number(emp.userId))) {
+          updatedLinkedUser = { ...u, status: nextAccountStatus };
+          return updatedLinkedUser;
+        }
+        return u;
+      });
+      try { localStorage.setItem('reddmart_users', JSON.stringify(next)); } catch {}
+      return next;
+    });
 
     if (isSupabaseConfigured()) {
-      syncEmployeeToSupabase({ ...emp, ...updatedFields }).catch(() => {});
+      (async () => {
+        await syncEmployeeToSupabase({ ...emp, ...updatedFields });
+        if (updatedLinkedUser) {
+          await syncUserToSupabase(updatedLinkedUser);
+        }
+        broadcastDataChanged('employees');
+      })().catch(() => {});
     }
 
     return {
       success: true,
-      message: `Employee ID verification status updated to "${status}".`,
+      message:
+        status === 'Verified'
+          ? `${emp.name}'s account and ID have been approved and activated!`
+          : `${emp.name}'s account and ID have been marked as "${status}".`,
     };
+  };
+
+  const approveEmployeeAccount = (employeeId, approverName = 'Supervisor/Admin') => {
+    return verifyEmployeeId(employeeId, 'Verified', approverName);
+  };
+
+  const rejectEmployeeAccount = (employeeId, approverName = 'Supervisor/Admin') => {
+    return verifyEmployeeId(employeeId, 'Rejected', approverName);
   };
 
   const registerEmployeeAccount = (regData) => {
@@ -886,16 +974,48 @@ export const DataProvider = ({ children }) => {
     const targetBranchId = regData.branchId || (matchedEmp ? matchedEmp.branchId : (branches[0]?.id || 'BRANCH-001'));
     let assignedEmp = matchedEmp;
 
+    const cleanUsername = (regData.username || regData.name)
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '.')
+      .replace(/^\.|\.$/g, '');
+
+    if (assignedEmp) {
+      const existingAcc = users.find(
+        (u) =>
+          (u.employeeId && u.employeeId === assignedEmp.id) ||
+          (u.username && u.username.toLowerCase() === cleanUsername.toLowerCase())
+      );
+      if (existingAcc) {
+        return {
+          success: false,
+          message: `An account already exists for ${assignedEmp.name} (username: @${existingAcc.username}). Please sign in.`,
+          user: existingAcc,
+          employee: assignedEmp,
+        };
+      }
+    } else {
+      const usernameTaken = users.find(
+        (u) => u.username && u.username.toLowerCase() === cleanUsername.toLowerCase()
+      );
+      if (usernameTaken) {
+        return {
+          success: false,
+          message: `Username "@${cleanUsername}" is already taken. Please choose another username.`,
+        };
+      }
+    }
+
+    const nextUserId = Math.max(...users.map((u) => Number(u.id) || 0), 0) + 1;
+
     if (!assignedEmp) {
-      const branchEmployees = employees.filter((e) => e.branchId === targetBranchId);
-      const branchNumber = targetBranchId.replace('BRANCH-', '');
-      const empSeq = (branchEmployees.length + 1).toString().padStart(2, '0');
-      const newEmpId = `EMP-${branchNumber}-${empSeq}`;
+      const newEmpId = getNextEmployeeId(targetBranchId, employees);
 
       assignedEmp = {
         id: newEmpId,
+        userId: nextUserId,
         name: regData.name.trim(),
-        email: regData.email?.trim() || `${regData.name.toLowerCase().replace(/[^a-z0-9]/g, '.')}@apexhris.enterprise`,
+        email: regData.email?.trim() || `${regData.name.toLowerCase().replace(/[^a-z0-9]/g, '.')}@redmart.enterprise`,
         phone: regData.phone || '',
         branchId: targetBranchId,
         department: regData.department || 'Operations',
@@ -903,59 +1023,43 @@ export const DataProvider = ({ children }) => {
         employmentType: 'Regular Full-Time',
         dailyRate: 750,
         hourlyRate: 93.75,
-        status: 'Active',
+        status: 'Pending Approval',
         hireDate: new Date().toISOString().split('T')[0],
         qrToken: createEmployeeQRToken(newEmpId, targetBranchId),
         qrIssuedAt: new Date().toISOString().split('T')[0],
-        qrStatus: 'active',
+        qrStatus: 'pending',
         idType: regData.idType || 'PhilID / National ID',
         idDocumentUrl: regData.idDocumentUrl || null,
         idDocumentName: regData.idDocumentName || '',
-        idVerificationStatus: regData.idDocumentUrl || regData.idDocumentName ? 'Verified' : 'Pending Verification',
-        idVerifiedAt: regData.idDocumentUrl || regData.idDocumentName ? new Date().toISOString().split('T')[0] : null,
-        idVerifiedBy: regData.idDocumentUrl || regData.idDocumentName ? 'Self-Upload & Auto-Confirmed' : null,
+        idVerificationStatus: 'Pending Verification',
+        idVerifiedAt: null,
+        idVerifiedBy: null,
       };
-      setEmployees((prev) => [...prev, assignedEmp]);
-    } else if (regData.idDocumentUrl) {
-      setEmployees((prev) =>
-        prev.map((e) =>
-          e.id === assignedEmp.id
-            ? {
-                ...e,
-                idType: regData.idType || e.idType || 'PhilID / National ID',
-                idDocumentUrl: regData.idDocumentUrl,
-                idDocumentName: regData.idDocumentName || e.idDocumentName || 'id_document.jpg',
-                idVerificationStatus: 'Verified',
-                idVerifiedAt: new Date().toISOString().split('T')[0],
-                idVerifiedBy: 'Self-Upload & Auto-Confirmed',
-              }
-            : e
-        )
-      );
+      setEmployees((prev) => {
+        const next = [...prev, assignedEmp];
+        try { localStorage.setItem('reddmart_employees', JSON.stringify(next)); } catch {}
+        return next;
+      });
+    } else {
+      assignedEmp = {
+        ...assignedEmp,
+        userId: nextUserId,
+        status: 'Pending Approval',
+        qrStatus: 'pending',
+        idType: regData.idType || assignedEmp.idType || 'PhilID / National ID',
+        idDocumentUrl: regData.idDocumentUrl || assignedEmp.idDocumentUrl || null,
+        idDocumentName: regData.idDocumentName || assignedEmp.idDocumentName || 'id_document.jpg',
+        idVerificationStatus: 'Pending Verification',
+        idVerifiedAt: null,
+        idVerifiedBy: null,
+      };
+      setEmployees((prev) => {
+        const next = prev.map((e) => (e.id === assignedEmp.id ? assignedEmp : e));
+        try { localStorage.setItem('reddmart_employees', JSON.stringify(next)); } catch {}
+        return next;
+      });
     }
 
-    const cleanUsername = (regData.username || regData.name)
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, '.')
-      .replace(/^\.|\.$/g, '');
-
-    const userTaken = users.find(
-      (u) =>
-        (u.employeeId && u.employeeId === assignedEmp.id) ||
-        (u.username && u.username.toLowerCase() === cleanUsername.toLowerCase())
-    );
-
-    if (userTaken) {
-      return {
-        success: false,
-        message: `An account already exists for ${assignedEmp.name} (username: @${userTaken.username}). Please sign in.`,
-        user: userTaken,
-        employee: assignedEmp,
-      };
-    }
-
-    const nextUserId = Math.max(...users.map((u) => u.id), 0) + 1;
     const finalPassword = regData.password || 'Emp@123';
 
     const newUser = {
@@ -964,23 +1068,33 @@ export const DataProvider = ({ children }) => {
       username: cleanUsername || `emp.${assignedEmp.id.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
       password: finalPassword.startsWith('hashed_') ? finalPassword : `hashed_${finalPassword}`,
       name: assignedEmp.name,
-      email: assignedEmp.email || `${cleanUsername}@apexhris.enterprise`,
+      email: assignedEmp.email || `${cleanUsername}@redmart.enterprise`,
       position: assignedEmp.position,
       employeeId: assignedEmp.id,
       branchId: targetBranchId,
       avatar: '',
-      status: 'Active',
+      status: 'Pending Approval',
       phone: assignedEmp.phone || '',
     };
 
-    setUsers((prev) => [...prev, newUser]);
-    setEmployees((prev) =>
-      prev.map((e) => (e.id === assignedEmp.id ? { ...e, userId: nextUserId } : e))
-    );
+    setUsers((prev) => {
+      const next = [...prev, newUser];
+      try { localStorage.setItem('reddmart_users', JSON.stringify(next)); } catch {}
+      return next;
+    });
+
+    if (isSupabaseConfigured()) {
+      (async () => {
+        await syncUserToSupabase(newUser);
+        await syncEmployeeToSupabase(assignedEmp);
+        broadcastDataChanged('employees');
+      })().catch(() => {});
+    }
 
     return {
       success: true,
-      message: `Account created successfully for ${assignedEmp.name}!`,
+      pendingApproval: true,
+      message: `Account created for ${assignedEmp.name} and submitted for Admin / Branch Supervisor approval!`,
       user: newUser,
       employee: assignedEmp,
     };
@@ -1038,11 +1152,29 @@ export const DataProvider = ({ children }) => {
     });
 
     if (!employee) {
-      try { soundFeedback.playError(); } catch (e) {}
+      try { soundFeedback.playError(); } catch {}
       return {
         success: false,
         reason: 'EMPLOYEE_NOT_FOUND',
         message: `Employee (${parsed.employeeId}) is not registered in the system.`,
+      };
+    }
+
+    if (
+      employee.status === 'Pending Approval' ||
+      employee.status === 'Pending' ||
+      employee.status === 'Rejected' ||
+      employee.status === 'Inactive'
+    ) {
+      try { soundFeedback.playError(); } catch {}
+      return {
+        success: false,
+        reason: 'ACCOUNT_NOT_APPROVED',
+        employee,
+        message:
+          employee.status === 'Pending Approval' || employee.status === 'Pending'
+            ? `Access Denied: ${employee.name}'s account is still Pending Approval from the Admin or Branch Supervisor.`
+            : `Access Denied: ${employee.name}'s account status is "${employee.status}".`,
       };
     }
 
@@ -1175,7 +1307,7 @@ export const DataProvider = ({ children }) => {
       sessionNum = 4;
     } else {
       // Scan 9+: All 4 Sessions (8 punches) Completed
-      try { soundFeedback.playError(); } catch (e) {}
+      try { soundFeedback.playError(); } catch {}
       return {
         success: false,
         reason: 'ALREADY_COMPLETED',
@@ -1245,9 +1377,9 @@ export const DataProvider = ({ children }) => {
 
     attendanceLogsRef.current = nextLogs;
     setAttendanceLogs(nextLogs);
-    try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(nextLogs)); } catch (_) {}
+    try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(nextLogs)); } catch {}
     logAttendanceToSupabase(updatedLog);
-    try { broadcastDataChanged(); } catch (_) {}
+    try { broadcastDataChanged(); } catch {}
 
     const scanEntry = {
       id: `scan-${Date.now()}`,
@@ -1267,9 +1399,9 @@ export const DataProvider = ({ children }) => {
     setLiveScanFeed((prev) => [scanEntry, ...prev.slice(0, 19)]);
 
     if (stepAction === 'TIME_IN_1' && calc.lateMinutes > 0) {
-      try { soundFeedback.playWarning(); } catch (e) {}
+      try { soundFeedback.playWarning(); } catch {}
     } else {
-      try { soundFeedback.playSuccess(); } catch (e) {}
+      try { soundFeedback.playSuccess(); } catch {}
     }
 
     return {
@@ -1411,9 +1543,9 @@ export const DataProvider = ({ children }) => {
 
     attendanceLogsRef.current = nextLogs;
     setAttendanceLogs(nextLogs);
-    try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(nextLogs)); } catch (_) {}
+    try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(nextLogs)); } catch {}
     logAttendanceToSupabase(updatedLog);
-    try { broadcastDataChanged(); } catch (_) {}
+    try { broadcastDataChanged(); } catch {}
 
     setLiveScanFeed((prev) => [
       {
@@ -1484,9 +1616,9 @@ export const DataProvider = ({ children }) => {
     const nextLogs = [newLog, ...attendanceLogs];
     attendanceLogsRef.current = nextLogs;
     setAttendanceLogs(nextLogs);
-    try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(nextLogs)); } catch (_) {}
+    try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(nextLogs)); } catch {}
     logAttendanceToSupabase(newLog);
-    try { broadcastDataChanged(); } catch (_) {}
+    try { broadcastDataChanged(); } catch {}
     return { success: true, log: newLog };
   };
 
@@ -1500,7 +1632,7 @@ export const DataProvider = ({ children }) => {
     settingsRef.current = newSettings;
     try {
       localStorage.setItem('reddmart_settings', JSON.stringify(newSettings));
-    } catch (e) {}
+    } catch {}
     return { success: true };
   };
 
@@ -1561,7 +1693,7 @@ export const DataProvider = ({ children }) => {
   const disbursePayrollByQR = (qrString, selectedMonth, cutoffType, verifiedBy = 'Supervisor / HR') => {
     const parsed = parseQRPayload(qrString);
     if (!parsed.success || !parsed.employeeId) {
-      try { soundFeedback.playError(); } catch (e) {}
+      try { soundFeedback.playError(); } catch {}
       return { success: false, message: parsed.error || 'Invalid QR code badge.' };
     }
 
@@ -1577,14 +1709,14 @@ export const DataProvider = ({ children }) => {
     });
 
     if (!emp) {
-      try { soundFeedback.playError(); } catch (e) {}
+      try { soundFeedback.playError(); } catch {}
       return { success: false, message: `Employee record (${parsed.employeeId}) not found.` };
     }
 
     const key = `${emp.id}_${selectedMonth}_${cutoffType}`;
     const existing = disbursements[key];
     if (existing?.disbursed) {
-      try { soundFeedback.playWarning(); } catch (e) {}
+      try { soundFeedback.playWarning(); } catch {}
       const timeStr = existing.disbursedAt ? new Date(existing.disbursedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'earlier';
       const dateStr = existing.disbursedAt ? new Date(existing.disbursedAt).toLocaleDateString() : '';
       return {
@@ -1597,7 +1729,7 @@ export const DataProvider = ({ children }) => {
     }
 
     const res = markPayrollDisbursed(emp.id, selectedMonth, cutoffType, 'QR Code Badge Scan', verifiedBy);
-    try { soundFeedback.playSuccess(); } catch (e) {}
+    try { soundFeedback.playSuccess(); } catch {}
 
     return {
       success: true,
@@ -1623,7 +1755,7 @@ export const DataProvider = ({ children }) => {
       } else {
         next = [...prev, shiftData];
       }
-      try { localStorage.setItem('redmart_shift_templates', JSON.stringify(next)); } catch (_) {}
+      try { localStorage.setItem('redmart_shift_templates', JSON.stringify(next)); } catch {}
       return next;
     });
     return { success: true, message: 'Shift template saved successfully.' };
@@ -1632,7 +1764,7 @@ export const DataProvider = ({ children }) => {
   const deleteShiftTemplate = (shiftId) => {
     setShiftTemplates((prev) => {
       const next = prev.filter((s) => s.id !== shiftId);
-      try { localStorage.setItem('redmart_shift_templates', JSON.stringify(next)); } catch (_) {}
+      try { localStorage.setItem('redmart_shift_templates', JSON.stringify(next)); } catch {}
       return next;
     });
     return { success: true, message: 'Shift template deleted.' };
@@ -1653,7 +1785,7 @@ export const DataProvider = ({ children }) => {
       } else {
         next = [newEntry, ...prev];
       }
-      try { localStorage.setItem('redmart_schedules', JSON.stringify(next)); } catch (_) {}
+      try { localStorage.setItem('redmart_schedules', JSON.stringify(next)); } catch {}
       return next;
     });
     return { success: true, message: 'Work schedule & rest days successfully assigned!' };
@@ -1662,7 +1794,7 @@ export const DataProvider = ({ children }) => {
   const deleteEmployeeSchedule = (employeeId) => {
     setSchedules((prev) => {
       const next = prev.filter((s) => s.employeeId !== employeeId);
-      try { localStorage.setItem('redmart_schedules', JSON.stringify(next)); } catch (_) {}
+      try { localStorage.setItem('redmart_schedules', JSON.stringify(next)); } catch {}
       return next;
     });
     return { success: true, message: 'Schedule assignment removed.' };
@@ -1695,7 +1827,7 @@ export const DataProvider = ({ children }) => {
     };
     setAttendanceCorrections((prev) => {
       const next = [newReq, ...prev];
-      try { localStorage.setItem('redmart_corrections', JSON.stringify(next)); } catch (_) {}
+      try { localStorage.setItem('redmart_corrections', JSON.stringify(next)); } catch {}
       return next;
     });
     return { success: true, message: 'Attendance correction request submitted for approval!' };
@@ -1751,7 +1883,7 @@ export const DataProvider = ({ children }) => {
       } else {
         nextLogs = [updatedLog, ...prev];
       }
-      try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(nextLogs)); } catch (_) {}
+      try { localStorage.setItem('reddmart_attendance_logs', JSON.stringify(nextLogs)); } catch {}
       return nextLogs;
     });
 
@@ -1771,7 +1903,7 @@ export const DataProvider = ({ children }) => {
             }
           : r
       );
-      try { localStorage.setItem('redmart_corrections', JSON.stringify(next)); } catch (_) {}
+      try { localStorage.setItem('redmart_corrections', JSON.stringify(next)); } catch {}
       return next;
     });
 
@@ -1791,7 +1923,7 @@ export const DataProvider = ({ children }) => {
             }
           : r
       );
-      try { localStorage.setItem('redmart_corrections', JSON.stringify(next)); } catch (_) {}
+      try { localStorage.setItem('redmart_corrections', JSON.stringify(next)); } catch {}
       return next;
     });
     return { success: true, message: 'Attendance correction request rejected.' };
@@ -1800,7 +1932,7 @@ export const DataProvider = ({ children }) => {
   const deleteAttendanceCorrection = (requestId) => {
     setAttendanceCorrections((prev) => {
       const next = prev.filter((r) => r.id !== requestId);
-      try { localStorage.setItem('redmart_corrections', JSON.stringify(next)); } catch (_) {}
+      try { localStorage.setItem('redmart_corrections', JSON.stringify(next)); } catch {}
       return next;
     });
     return { success: true, message: 'Correction request deleted.' };
@@ -1841,6 +1973,8 @@ export const DataProvider = ({ children }) => {
         createEmployeeUser,
         registerEmployeeAccount,
         verifyEmployeeId,
+        approveEmployeeAccount,
+        rejectEmployeeAccount,
         regenerateEmployeeQR,
         recordQRScan,
         recordPunch,

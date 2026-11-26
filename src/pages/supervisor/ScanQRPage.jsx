@@ -4,7 +4,7 @@ import { useData } from '../../context/DataContext';
 import QRScanner from '../../components/qr/QRScanner';
 import ScanResultCard from '../../components/qr/ScanResultCard';
 import { encodeQRPayload } from '../../utils/qrUtils';
-import { QrCode, Sparkles, Building2, History, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { QrCode, Sparkles, History, AlertTriangle } from 'lucide-react';
 import { useToast } from '../../components/shared/Toast';
 
 export const ScanQRPage = () => {

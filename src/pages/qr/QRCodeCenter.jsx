@@ -2,30 +2,22 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { useBranchScope } from '../../hooks/useBranchScope';
 import QRCodeBadge from '../../components/qr/QRCodeBadge';
 import Modal from '../../components/shared/Modal';
 import { QRCodeCanvas } from 'qrcode.react';
 import { encodeQRPayload } from '../../utils/qrUtils';
 import { useToast } from '../../components/shared/Toast';
 import {
-  QrCode,
   Printer,
-  Download,
   Search,
   RefreshCw,
-  Building2,
-  Users,
   Eye,
-  CheckCircle2,
-  AlertTriangle,
   ScanLine,
 } from 'lucide-react';
 
 export const QRCodeCenter = () => {
   const { role, user } = useAuth();
   const { branches, employees, regenerateEmployeeQR } = useData();
-  const branchScope = useBranchScope();
   const { addToast } = useToast();
   const navigate = useNavigate();
 
@@ -35,7 +27,6 @@ export const QRCodeCenter = () => {
   const [selectedBranch, setSelectedBranch] = useState(isSuperAdmin ? 'ALL' : supervisorBranchId);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeEmployeeBadge, setActiveEmployeeBadge] = useState(null);
-  const [bulkPrintMode, setBulkPrintMode] = useState(false);
 
   // Scoped employees
   const targetEmployees = useMemo(() => {
@@ -72,11 +63,7 @@ export const QRCodeCenter = () => {
   };
 
   const handleBulkPrint = () => {
-    setBulkPrintMode(true);
-    setTimeout(() => {
-      window.print();
-      setBulkPrintMode(false);
-    }, 400);
+    window.print();
   };
 
   return (

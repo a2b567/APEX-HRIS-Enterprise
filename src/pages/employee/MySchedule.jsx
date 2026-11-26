@@ -3,17 +3,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useClock } from '../../hooks/useClock';
 import {
-  Calendar,
   Clock,
   Coffee,
-  CheckCircle2,
   CalendarDays,
-  ShieldCheck,
   Building2,
-  Sparkles,
-  Sun,
-  Moon,
-  Info,
 } from 'lucide-react';
 
 const DAYS_OF_WEEK = [

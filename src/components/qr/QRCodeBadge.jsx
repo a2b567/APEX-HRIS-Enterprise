@@ -1,10 +1,10 @@
-﻿import React, { useRef } from 'react';
+import React, { useRef } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { encodeQRPayload } from '../../utils/qrUtils';
-import { Download, Printer, Shield, Building2, Sparkles } from 'lucide-react';
+import { Download, Printer } from 'lucide-react';
 import { useToast } from '../shared/Toast';
 
-export const QRCodeBadge = ({ employee, branch, onRegenerate }) => {
+export const QRCodeBadge = ({ employee, branch }) => {
   const qrRef = useRef(null);
   const { addToast } = useToast();
 

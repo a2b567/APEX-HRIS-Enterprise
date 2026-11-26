@@ -6,26 +6,19 @@ import { useClock } from '../../hooks/useClock';
 import { formatCurrency, formatTime, formatDate, getStatusBadge } from '../../utils/formatters';
 import { computeEmployeePayroll } from '../../utils/payrollCalculator';
 import {
-  User,
   Clock,
   Calendar,
   Building2,
   Banknote,
-  CheckCircle2,
-  AlertCircle,
   FileText,
-  CreditCard,
   Shield,
-  Briefcase,
 } from 'lucide-react';
-import { useToast } from '../../components/shared/Toast';
 
 export const EmployeeDashboard = () => {
   const { user } = useAuth();
-  const { branches, employees, attendanceLogs, recordPunch, settings, getDisbursementStatus } = useData();
-  const { formattedTime, formattedDate, greeting, currentTimeHHMM } = useClock();
+  const { branches, employees, attendanceLogs, settings, getDisbursementStatus } = useData();
+  const { formattedTime, formattedDate } = useClock();
   const navigate = useNavigate();
-  const { addToast } = useToast();
 
   const todayStr = (() => {
     const d = new Date();
@@ -68,24 +61,6 @@ export const EmployeeDashboard = () => {
       settings
     );
   }, [employee, attendanceLogs, settings]);
-
-  const handlePunch = (type) => {
-    if (!employee) return;
-    const res = recordPunch(employee.id, type);
-    if (res.success) {
-      addToast({
-        title: 'DTR Punch Confirmed',
-        message: res.message,
-        type: 'success',
-      });
-    } else {
-      addToast({
-        title: 'Punch Notice',
-        message: res.message,
-        type: 'error',
-      });
-    }
-  };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">

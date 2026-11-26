@@ -1,4 +1,4 @@
-﻿/**
+/**
  * APEX HRIS – Dynamic QR Code Security (P1 – High)
  * -------------------------------------------------
  * Replaces static QR tokens with HMAC-SHA256 signed payloads.
@@ -139,7 +139,7 @@ const qrSecurity = {
       _usedNonces.set(nonce, Date.now() + NONCE_TTL_MS);
 
       return { valid: true, employeeId: empId, branchId, name };
-    } catch (err) {
+    } catch {
       // Legacy format fallback (plain text EMP-XXX-XX)
       const trimmed = (qrString || '').trim();
       if (trimmed.startsWith('EMP-')) {

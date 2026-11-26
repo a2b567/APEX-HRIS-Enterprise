@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
-import { Camera, CameraOff, KeyRound, Upload, Image as ImageIcon, CheckCircle2, RefreshCw } from "lucide-react";
+import { Camera, CameraOff, KeyRound, Image as ImageIcon, CheckCircle2 } from "lucide-react";
 
 export const QRScanner = ({ onScanSuccess, isKiosk = false }) => {
   const containerId = isKiosk ? "kiosk-qr-reader" : "modal-qr-reader";
@@ -42,7 +42,7 @@ export const QRScanner = ({ onScanSuccess, isKiosk = false }) => {
     if (!runningRef.current || !html5QrRef.current) return;
     try {
       await html5QrRef.current.stop();
-    } catch (_) {}
+    } catch {}
     runningRef.current = false;
   };
 
@@ -51,7 +51,7 @@ export const QRScanner = ({ onScanSuccess, isKiosk = false }) => {
     if (html5QrRef.current) {
       try {
         await html5QrRef.current.clear();
-      } catch (_) {}
+      } catch {}
       html5QrRef.current = null;
     }
   };

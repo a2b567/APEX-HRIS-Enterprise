@@ -52,7 +52,7 @@ export const PayrollQRScanner = ({ onScanSuccess, lastResult }) => {
     if (!isScanningRef.current || !scannerRef.current) return;
     try {
       await scannerRef.current.stop();
-    } catch (e) {}
+    } catch {}
     isScanningRef.current = false;
     setUiScanning(false);
   }, []);
@@ -62,7 +62,7 @@ export const PayrollQRScanner = ({ onScanSuccess, lastResult }) => {
     if (scannerRef.current) {
       try {
         await scannerRef.current.clear();
-      } catch (e) {}
+      } catch {}
       scannerRef.current = null;
     }
   }, [stopScanning]);

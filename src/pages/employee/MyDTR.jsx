@@ -4,14 +4,12 @@ import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useClock } from '../../hooks/useClock';
 import { formatDate, formatTime, formatHours, getStatusBadge } from '../../utils/formatters';
-import { Clock, Calendar, Download, Printer, Filter, FileCheck2 } from 'lucide-react';
-import { useToast } from '../../components/shared/Toast';
+import { Clock, Printer, FileCheck2 } from 'lucide-react';
 
 export const MyDTR = () => {
   const { user } = useAuth();
-  const { employees, attendanceLogs, recordPunch } = useData();
+  const { employees, attendanceLogs } = useData();
   const { formattedTime, formattedDate } = useClock();
-  const { addToast } = useToast();
   const navigate = useNavigate();
 
   const [monthFilter, setMonthFilter] = useState(new Date().toISOString().slice(0, 7));
@@ -36,16 +34,6 @@ export const MyDTR = () => {
       return true;
     });
   }, [attendanceLogs, employee?.id, monthFilter]);
-
-  const handlePunch = (type) => {
-    if (!employee) return;
-    const res = recordPunch(employee.id, type);
-    if (res.success) {
-      addToast({ title: 'DTR Recorded', message: res.message, type: 'success' });
-    } else {
-      addToast({ title: 'Notice', message: res.message, type: 'error' });
-    }
-  };
 
   const handlePrint = () => {
     window.print();

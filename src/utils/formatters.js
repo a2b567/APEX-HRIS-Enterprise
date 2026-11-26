@@ -11,7 +11,7 @@ export const formatCurrency = (amount) => {
   }).format(amount);
 };
 
-export const formatDate = (dateString, formatStr = 'PPP') => {
+export const formatDate = (dateString) => {
   if (!dateString) return '—';
   try {
     const d = new Date(dateString);
@@ -91,6 +91,11 @@ export const getStatusBadge = (status) => {
       return 'bg-cyan-50 text-cyan-700 border-cyan-200 font-medium';
     case 'Active':
       return 'bg-emerald-50 text-emerald-700 border-emerald-200 font-medium';
+    case 'Pending Approval':
+    case 'Pending':
+      return 'bg-amber-50 text-amber-700 border-amber-300 font-bold';
+    case 'Rejected':
+      return 'bg-rose-50 text-rose-700 border-rose-200 font-bold';
     case 'Inactive':
       return 'bg-slate-100 text-slate-600 border-slate-200 font-medium';
     default:

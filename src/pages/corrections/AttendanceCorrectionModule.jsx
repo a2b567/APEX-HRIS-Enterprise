@@ -1,28 +1,19 @@
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { useBranchScope } from '../../hooks/useBranchScope';
 import Modal from '../../components/shared/Modal';
 import { useToast } from '../../components/shared/Toast';
-import { formatDate, formatTime } from '../../utils/formatters';
+import { formatDate } from '../../utils/formatters';
 import {
   Clock,
-  Calendar,
   AlertCircle,
   CheckCircle2,
   XCircle,
   Plus,
-  Filter,
   Search,
-  Building2,
-  User,
-  FileText,
-  Send,
   Trash2,
   Check,
   X,
-  MessageSquare,
-  ShieldAlert,
 } from 'lucide-react';
 
 const REASON_OPTIONS = [
@@ -39,14 +30,12 @@ export const AttendanceCorrectionModule = () => {
   const {
     branches,
     employees,
-    attendanceLogs,
     attendanceCorrections,
     submitAttendanceCorrection,
     approveAttendanceCorrection,
     rejectAttendanceCorrection,
     deleteAttendanceCorrection,
   } = useData();
-  const branchScope = useBranchScope();
   const { addToast } = useToast();
 
   const isSuperAdmin = role === 'SUPER_ADMIN';

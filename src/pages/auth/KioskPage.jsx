@@ -7,13 +7,9 @@ import ScanResultCard from '../../components/qr/ScanResultCard';
 import { encodeQRPayload } from '../../utils/qrUtils';
 import {
   Building2,
-  Clock,
   LogOut,
   Sparkles,
   QrCode,
-  ShieldCheck,
-  CheckCircle2,
-  Maximize,
 } from 'lucide-react';
 
 export const KioskPage = () => {

@@ -1,20 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { useBranchScope } from '../../hooks/useBranchScope';
 import { formatCurrency } from '../../utils/formatters';
 import { computeEmployeePayroll } from '../../utils/payrollCalculator';
-import {
-  BarChart3,
-  Calendar,
-  Building2,
-  Users,
-  Download,
-  TrendingUp,
-  Clock,
-  Banknote,
-  PieChart as PieIcon,
-} from 'lucide-react';
 import {
   BarChart,
   Bar,
@@ -31,13 +19,12 @@ import {
 export const ReportsModule = () => {
   const { role, user } = useAuth();
   const { branches, employees, attendanceLogs, settings } = useData();
-  const branchScope = useBranchScope();
 
   const isSuperAdmin = role === 'SUPER_ADMIN';
   const supervisorBranchId = user?.branchId;
 
   const [selectedBranch, setSelectedBranch] = useState(isSuperAdmin ? 'ALL' : supervisorBranchId);
-  const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [selectedMonth] = useState(new Date().toISOString().slice(0, 7));
 
   // Scoped employees
   const targetEmployees = useMemo(() => {

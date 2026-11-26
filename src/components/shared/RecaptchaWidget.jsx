@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ExternalLink, Check, RotateCw, Info } from 'lucide-react';
+import { ShieldCheck, Check, RotateCw } from 'lucide-react';
 import Modal from './Modal';
 
 export const RecaptchaWidget = ({ verified, onVerify, error }) => {

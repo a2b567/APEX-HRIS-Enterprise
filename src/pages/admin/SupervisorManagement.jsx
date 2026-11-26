@@ -3,7 +3,6 @@ import { useData } from '../../context/DataContext';
 import Modal from '../../components/shared/Modal';
 import { useToast } from '../../components/shared/Toast';
 import {
-  ShieldCheck,
   Building2,
   UserPlus,
   Edit2,
@@ -12,8 +11,6 @@ import {
   Mail,
   Phone,
   AlertTriangle,
-  CheckCircle2,
-  Sparkles,
 } from 'lucide-react';
 
 export const SupervisorManagement = () => {

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import QRCodeBadge from '../../components/qr/QRCodeBadge';
-import { QrCode, Shield, CheckCircle2 } from 'lucide-react';
+import { QrCode, Shield } from 'lucide-react';
 
 export const MyQRCode = () => {
   const { user } = useAuth();

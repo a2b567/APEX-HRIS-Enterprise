@@ -51,7 +51,7 @@ export const parseQRPayload = (qrString) => {
         issuedAt: data.iat || new Date().toISOString().split('T')[0],
       };
     }
-  } catch (e) {
+  } catch {
     // Not JSON, continue to string patterns
   }
 

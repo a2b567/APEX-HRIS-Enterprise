@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import StatCard from '../../components/shared/StatCard';
 import Modal from '../../components/shared/Modal';
-import { formatCurrency, formatDate, getStatusBadge } from '../../utils/formatters';
+import { formatCurrency, getStatusBadge } from '../../utils/formatters';
 import { computeEmployeePayroll } from '../../utils/payrollCalculator';
 import {
   Building2,
@@ -11,9 +11,7 @@ import {
   Users,
   UserCheck,
   Clock,
-  AlertTriangle,
   Banknote,
-  ArrowUpRight,
   ChevronRight,
   QrCode,
   Zap,
@@ -21,7 +19,6 @@ import {
   Mail,
   Phone,
   ArrowRight,
-  Sparkles,
 } from 'lucide-react';
 import {
   BarChart,
@@ -41,8 +38,8 @@ export const AdminDashboard = () => {
   const navigate = useNavigate();
 
   const [selectedBranchDetail, setSelectedBranchDetail] = useState(null);
-  const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
-  const [selectedCutoff, setSelectedCutoff] = useState('1-15');
+  const [selectedMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [selectedCutoff] = useState('1-15');
 
   const todayStr = (() => {
     const d = new Date();
