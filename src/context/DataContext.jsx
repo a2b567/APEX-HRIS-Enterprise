@@ -193,10 +193,32 @@ export const DataProvider = ({ children }) => {
         ]);
 
       if (empRes.status === 'fulfilled' && Array.isArray(empRes.value) && empRes.value.length > 0) {
-        setEmployees(mergeWithInitialEmployees(empRes.value));
+        setEmployees((prev) => {
+          const remoteMap = new Map(empRes.value.map((e) => [e.id, e]));
+          const merged = [...empRes.value];
+          (prev || []).forEach((p) => {
+            if (p && !remoteMap.has(p.id)) {
+              merged.push(p);
+              remoteMap.set(p.id, p);
+            }
+          });
+          return mergeWithInitialEmployees(merged);
+        });
       }
       if (userRes.status === 'fulfilled' && Array.isArray(userRes.value) && userRes.value.length > 0) {
-        setUsers(mergeWithInitialUsers(userRes.value));
+        setUsers((prev) => {
+          const remoteIds = new Set(userRes.value.map((u) => Number(u.id)));
+          const remoteUsernames = new Set(userRes.value.map((u) => (u.username || '').toLowerCase()));
+          const merged = [...userRes.value];
+          (prev || []).forEach((p) => {
+            if (p && !remoteIds.has(Number(p.id)) && !remoteUsernames.has((p.username || '').toLowerCase())) {
+              merged.push(p);
+              remoteIds.add(Number(p.id));
+              remoteUsernames.add((p.username || '').toLowerCase());
+            }
+          });
+          return mergeWithInitialUsers(merged);
+        });
       }
       if (branchRes.status === 'fulfilled' && Array.isArray(branchRes.value) && branchRes.value.length > 0) {
         setBranches(branchRes.value);

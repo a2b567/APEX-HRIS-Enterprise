@@ -35,7 +35,6 @@
    (Makati HQ)  (BGC Hub)  (Cebu Park) (Davao Ctr) (Ortigas)
         │           │           │           │           │
    Supervisor  Supervisor  Supervisor  Supervisor  Supervisor
-     (aron)     (marco)    (sup.cebu)  (sup.davao) (sup.ortigas)
         │           │           │           │           │
     Employees   Employees   Employees   Employees   Employees
 ```
@@ -45,41 +44,6 @@
 - **5 Centrally Managed Branches**: Fixed branch identifiers (`BRANCH-001` to `BRANCH-005`).
 - **1 Active Supervisor per Branch**: Strictly scoped to their assigned branch's employees, shifts, DTR, and payroll.
 - **Employee Self-Service Portal**: Employees can view their personal dashboard, digital QR badge, shift schedule, DTR logs, attendance corrections, and payslips.
-
----
-
-## 🔑 Demo Login Credentials & Kiosk Terminal
-
-### Admin & Branch Supervisors
-| Role | Full Name | Username | Password | Scope / Assigned Branch |
-| :--- | :--- | :--- | :--- | :--- |
-| **Super Admin** | System Administrator | `admin` | `Admin@123` | **Global Scope** (All 5 Branches, Consolidated Payroll) |
-| **Supervisor 1** | Aron Chester M. Sangcap | `aron` | `Supervisor@123` | `BRANCH-001` — Headquarters Main Branch (Makati) |
-| **Supervisor 2** | Marco F. Baluncio | `marco` | `Supervisor@123` | `BRANCH-002` — BGC Innovation Hub (Taguig) |
-| **Supervisor 3** | Elena M. Villanueva | `sup.cebu` | `Supervisor@123` | `BRANCH-003` — Cebu IT Park Regional Hub |
-| **Supervisor 4** | Mark Anthony D. Torres | `sup.davao` | `Supervisor@123` | `BRANCH-004` — Davao Regional Center |
-| **Supervisor 5** | Patricia Anne C. Lim | `sup.ortigas` | `Supervisor@123` | `BRANCH-005` — Ortigas Commercial Center |
-| **Entrance Kiosk** | — | — | — | Direct URL: `/kiosk` (Full-screen continuous scanner) |
-
-### Static Filipino Employee Accounts (All Branches)
-| Employee ID | Full Name | Username | Password | Branch | Position |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `EMP-001-01` | Juan D. Cruz | `juan.cruz` | `Emp@123` | `BRANCH-001` (Makati) | Senior Inventory Specialist |
-| `EMP-001-02` | Maria Clara L. Santos | `maria.santos` | `Emp@123` | `BRANCH-001` (Makati) | Customer Service Representative |
-| `EMP-001-03` | Jose Rizalino M. Bautista | `jose.bautista` | `Emp@123` | `BRANCH-001` (Makati) | Payroll & HR Associate |
-| `EMP-001-04` | Angela Mae G. Mendoza | `angela.mendoza` | `Emp@123` | `BRANCH-001` (Makati) | Head Cashier |
-| `EMP-002-01` | Rafael M. Reyes | `rafael.cebu` | `Emp@123` | `BRANCH-002` (BGC) | Logistics Coordinator |
-| `EMP-002-02` | Kristine Joy P. Aquino | `kristine.aquino` | `Emp@123` | `BRANCH-002` (BGC) | Store Merchandiser |
-| `EMP-002-03` | John Paul V. Dela Rosa | `johnpaul.delarosa` | `Emp@123` | `BRANCH-002` (BGC) | Warehouse & Stock Clerk |
-| `EMP-003-01` | Carlo Miguel S. Garcia | `carlo.garcia` | `Emp@123` | `BRANCH-003` (Cebu) | Regional Inventory Lead |
-| `EMP-003-02` | Bea Therese C. Ramos | `bea.ramos` | `Emp@123` | `BRANCH-003` (Cebu) | Customer Relations Specialist |
-| `EMP-003-03` | Joshua Ezekiel T. Flores | `joshua.flores` | `Emp@123` | `BRANCH-003` (Cebu) | Delivery & Dispatch Officer |
-| `EMP-004-01` | Gabriel Luis R. Gonzales | `gabriel.gonzales` | `Emp@123` | `BRANCH-004` (Davao) | Store Operations Specialist |
-| `EMP-004-02` | Hannah Grace D. Tolentino | `hannah.tolentino` | `Emp@123` | `BRANCH-004` (Davao) | Senior Cashier & Treasury |
-| `EMP-004-03` | Christian Dave A. Navarro | `christian.navarro` | `Emp@123` | `BRANCH-004` (Davao) | Cold Chain & Quality Inspector |
-| `EMP-005-01` | Katrina Mae B. Pascual | `katrina.pascual` | `Emp@123` | `BRANCH-005` (Ortigas) | Front Desk & Admin Officer |
-| `EMP-005-02` | Paolo Miguel L. Castillo | `paolo.castillo` | `Emp@123` | `BRANCH-005` (Ortigas) | Fulfilment & Packaging Specialist |
-| `EMP-005-03` | Jasmine Rose F. Soriano | `jasmine.soriano` | `Emp@123` | `BRANCH-005` (Ortigas) | Sales & Promo Coordinator |
 
 ---
 

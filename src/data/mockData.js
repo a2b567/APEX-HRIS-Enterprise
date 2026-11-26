@@ -348,6 +348,20 @@ export const INITIAL_USERS = [
     status: 'Active',
     branchId: 'BRANCH-005',
   },
+  // ── Sample Pending Approval Employee (For Admin / Supervisor Approval Testing) ──
+  {
+    id: 217,
+    role: 'EMPLOYEE',
+    username: 'miguel.delacruz',
+    password: 'hashed_Emp@123',
+    name: 'Miguel Lorenzo R. Dela Cruz',
+    email: 'miguel.delacruz@redmart.enterprise',
+    position: 'Store Operations Associate',
+    employeeId: 'EMP-001-05',
+    avatar: '',
+    status: 'Pending Approval',
+    branchId: 'BRANCH-001',
+  },
 ];
 
 // Seeded Sample Employees
@@ -756,6 +770,33 @@ export const INITIAL_EMPLOYEES = [
     idVerificationStatus: 'Verified',
     idVerifiedAt: '2025-12-10',
     idVerifiedBy: 'System Administrator',
+  },
+  // ── Sample Pending Approval Employee (For Admin / Supervisor Approval Testing) ──
+  {
+    id: 'EMP-001-05',
+    uid: 'EMP_UID_001_05',
+    userId: 217,
+    name: 'Miguel Lorenzo R. Dela Cruz',
+    email: 'miguel.delacruz@redmart.enterprise',
+    phone: '+63 917 888 4321',
+    branchId: 'BRANCH-001',
+    department: 'Operations',
+    position: 'Store Operations Associate',
+    employmentType: 'Regular Full-Time',
+    dailyRate: 780,
+    hourlyRate: 97.5,
+    status: 'Pending Approval',
+    hireDate: '2026-11-26',
+    qrToken: 'EMP-001-05-BRANCH-001-p9m4k2x8',
+    qrIssuedAt: '2026-11-26',
+    qrStatus: 'pending',
+    idType: 'PhilID / National ID',
+    idDocumentUrl:
+      "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='400' viewBox='0 0 640 400'><rect width='640' height='400' rx='24' fill='%230f172a'/><rect x='16' y='16' width='608' height='368' rx='18' fill='%231e293b' stroke='%233b82f6' stroke-width='2'/><rect x='16' y='16' width='608' height='74' rx='18' fill='%231d4ed8'/><text x='40' y='48' fill='white' font-family='Arial' font-size='18' font-weight='bold'>REPUBLIKA NG PILIPINAS • PHILSYS NATIONAL ID</text><text x='40' y='72' fill='%23bfdbfe' font-family='monospace' font-size='13'>PSN: 6304-9182-7451-3098 • PAMBANSANG PAGKAKAKILANLAN</text><rect x='40' y='115' width='135' height='165' rx='12' fill='%23334155' stroke='%2364748b' stroke-width='2'/><circle cx='107' cy='170' r='32' fill='%2394a3b8'/><path d='M60 258 C60 218 154 218 154 258 Z' fill='%2394a3b8'/><text x='205' y='135' fill='%2394a3b8' font-family='Arial' font-size='11' font-weight='bold'>APELYIDO / LAST NAME</text><text x='205' y='156' fill='white' font-family='Arial' font-size='20' font-weight='bold'>DELA CRUZ</text><text x='205' y='188' fill='%2394a3b8' font-family='Arial' font-size='11' font-weight='bold'>MGA PANGALAN / GIVEN NAMES</text><text x='205' y='209' fill='white' font-family='Arial' font-size='20' font-weight='bold'>MIGUEL LORENZO</text><text x='205' y='241' fill='%2394a3b8' font-family='Arial' font-size='11' font-weight='bold'>GITNANG APELYIDO / MIDDLE NAME</text><text x='205' y='262' fill='white' font-family='Arial' font-size='18' font-weight='bold'>REYES</text><text x='205' y='296' fill='%2394a3b8' font-family='Arial' font-size='11' font-weight='bold'>PETSA NG KAPANGANAKAN / DOB</text><text x='205' y='316' fill='%2338bdf8' font-family='monospace' font-size='16' font-weight='bold'>1999-08-14 • MAKATI CITY, METRO MANILA</text><rect x='40' y='335' width='560' height='30' rx='6' fill='%230f172a'/><text x='55' y='355' fill='%234ade80' font-family='monospace' font-size='12'>VERIFIED LANDSCAPE ID DOCUMENT • REDDMART HRIS</text></svg>",
+    idDocumentName: 'philid_miguel_delacruz.png',
+    idVerificationStatus: 'Pending Verification',
+    idVerifiedAt: null,
+    idVerifiedBy: null,
   },
 ];
 
